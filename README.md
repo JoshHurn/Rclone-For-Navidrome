@@ -31,7 +31,7 @@ On your host system create the required directories and ensure correct permissio
 mkdir -p /path/to/rclone/config
 
 # 2. Directory on the host where cloud storage will be mounted
-mkdir -p /path/to/host/MusicDrive
+mkdir -p /path/to/host/<NAME_OF_RCLONE_MOUNT_FOLDER>
 
 # 3. Directory to store Navidrome's database & cache
 mkdir -p /path/to/navidrome/data
@@ -91,6 +91,6 @@ Before pasting the Docker Compose stack into Portainer, download the `docker-com
   - Verify `/dev/fuse` exists on the host.
   - Make sure `privileged: true`, `cap_add: [SYS_ADMIN]`, and `security_opt: [apparmor:unconfined]` remain in the `rclone` container definition.
 * **Navidrome Shows Empty Library**:
-  - Verify Rclone has mounted properly by inspecting contents on the host path (`ls /path/to/host/MusicDrive`).
+  - Verify Rclone has mounted properly by inspecting contents on the host path (`ls /path/to/host/<NAME_OF_RCLONE_MOUNT_FOLDER>`).
   - Confirm mount options are intact: `:shared` on Rclone and `:ro,rslave` on Navidrome.
   - Check user ownership (`<YOUR_PUID>:<YOUR_PGID>`) so Navidrome has permission to read the mount point.
