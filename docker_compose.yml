@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  # Rclone cloud storage sync
+  rclone:
+    image: rclone/rclone:latest
+    container_name: Rclone-Mount
+    restart: unless-stopped
+    privileged: true
+    environment:
+      - TZ=<YOUR_TIMEZONE> # e.g. Europe/London, America/New_York
+    volumes:
+      # Host directory containing rclone.conf file
+      - <PATH_TO_RCLONE_CONFIG_DIR>:/config/rclone
+      # Link back to the folder rclone syncs to
+      - <PATH_TO_HOST_MOUNT_DIR>:/mnt/<NAME_OF_RCLONE>:shared
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    command: "mount <RCLONE_REMOTE_NAME>:<REMOTE_FOLDER_PATH> /mnt/NAME_OF_RCLONE> --config /config/rclone/rclone.conf --allow-other --allow-non-empty --dir-cache-time 1000h --read-only --vfs-cache-mode full --uid <YOUR_UID> --gid <YOUR_GID> --umask 022 -v"
+
+  # Main Navidrome service
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: Navidrome
+    restart: unless-stopped
+    user: "<YOUR_PUID>:<YOUR_PGID>"
+    ports:
+      - "4533:4533" # Default port - can be changed
+    environment:
+      - ND_MUSICFOLDER=/music
+      - ND_DATAFOLDER=/data
+      - ND_LOGLEVEL=info
+      - ND_SCANSCHEDULE=@every 1h # Change based on preference
+    volumes:
+      # Persistent host path for Navidrome database
+      - <PATH_TO_NAVIDROME_DATA_DIR>:/data
+      # Mount point with rslave propagation to dynamically FUSE mounts
+      - <PATH_TO_HOST_MOUNT_DIR>:/music:ro,rslave
+    depends_on:
+      - rclone
